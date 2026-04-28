@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guide Dashboard — Yatrika</title>
+  <meta name="description" content="Manage your bookings, earnings, trails and profile stats as a Yatrika guide." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    body { background: var(--gray-50); }
+
+    /* ── DASHBOARD LAYOUT ── */
+    .dash-wrap {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .dash-sidebar {
+      background: var(--clay);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-6) 0;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .dash-sidebar-logo {
+      padding: 0 var(--space-5) var(--space-6);
+      border-bottom: 1px solid rgba(251,245,236,0.1);
+      margin-bottom: var(--space-4);
+    }
+    .dash-nav { flex: 1; padding: 0 var(--space-3); }
+    .dash-nav-section {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(251,245,236,0.35);
+      padding: var(--space-4) var(--space-3) var(--space-2);
+    }
+    .dash-nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 10px var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: rgba(251,245,236,0.65);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+      margin-bottom: 2px;
+      cursor: pointer;
+    }
+    .dash-nav-link:hover {
+      background: rgba(255,255,255,0.08);
+      color: rgba(251,245,236,0.9);
+    }
+    .dash-nav-link.active {
+      background: rgba(232,104,26,0.25);
+      color: var(--turmeric-light);
+      font-weight: 600;
+    }
+    .dash-nav-link .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+    .dash-nav-badge {
+      margin-left: auto;
+      background: var(--saffron);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: var(--radius-full);
+      padding: 2px 7px;
+    }
+    .dash-sidebar-footer {
+      padding: var(--space-5) var(--space-3);
+      border-top: 1px solid rgba(251,245,236,0.1);
+    }
+    .dash-guide-mini {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.06);
+    }
+    .dash-guide-mini-name { font-size: var(--text-sm); font-weight: 600; color: var(--white); }
+    .dash-guide-mini-plan { font-size: var(--text-xs); color: rgba(251,245,236,0.5); }
+
+    /* ── MAIN CONTENT ── */
+    .dash-main {
+      margin-left: var(--sidebar-width);
+      padding: var(--space-8);
+      min-width: 0;
+    }
+    .dash-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-8);
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+    .dash-greeting {
+      font-family: var(--font-heading);
+      font-size: clamp(var(--text-xl), 3vw, var(--text-3xl));
+      color: var(--clay);
+    }
+    .dash-greeting span { color: var(--saffron); }
+    .dash-date { font-size: var(--text-sm); color: var(--gray-400); margin-top: 4px; }
+    .dash-topbar-actions { display: flex; align-items: center; gap: var(--space-3); }
+
+    /* ── SUBSCRIPTION BANNER ── */
+    .sub-banner {
+      background: linear-gradient(135deg, var(--saffron), var(--turmeric));
+      border-radius: var(--radius-xl);
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+    }
+    .sub-banner-text { color: var(--white); }
+    .sub-banner-title { font-weight: 700; font-size: var(--text-base); }
+    .sub-banner-desc { font-size: var(--text-sm); opacity: 0.85; margin-top: 2px; }
+
+    /* ── STATS GRID ── */
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    /* ── CONTENT GRID ── */
+    .dash-content-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+
+    /* ── CHART ── */
+    .dash-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(61,28,12,0.06);
+    }
+    .dash-card-title {
+      font-family: var(--font-heading);
+      font-size: var(--text-xl);
+      color: var(--clay);
+      margin-bottom: var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chart-wrap { height: 200px; display: flex; align-items: flex-end; gap: 6px; padding-top: var(--space-4); }
+    .chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+    .chart-bar-val { font-size: 10px; font-weight: 700; color: var(--clay); }
+    .chart-bar {
+      width: 100%;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      background: linear-gradient(180deg, var(--saffron), var(--turmeric));
+      transition: height 1s cubic-bezier(0.34, 1.1, 0.64, 1);
+      min-height: 4px;
+      position: relative;
+      cursor: pointer;
+    }
+    .chart-bar:hover { filter: brightness(1.1); }
+    .chart-bar.current { background: linear-gradient(180deg, var(--clay), var(--clay-mid)); }
+    .chart-label { font-size: 10px; color: var(--gray-400); }
+    .chart-x-axis {
+      display: flex;
+      justify-content: space-between;
+      margin-top: var(--space-2);
+      font-size: 10px;
+      color: var(--gray-400);
+    }
+
+    /* ── PROFILE COMPLETENESS ── */
+    .profile-complete-card { display: flex; flex-direction: column; gap: var(--space-5); }
+    .complete-score-ring {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+    }
+    .ring-svg { width: 80px; height: 80px; flex-shrink: 0; }
+    .complete-score-num {
+      font-size: var(--text-3xl);
+      font-weight: 900;
+      color: var(--clay);
+      line-height: 1;
+    }
+    .complete-score-label { font-size: var(--text-sm); color: var(--gray-400); margin-top: 4px; }
+    .complete-items { display: flex; flex-direction: column; gap: var(--space-3); }
+    .complete-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      background: var(--sand);
+      border: 1px solid var(--sand-dark);
+    }
+    .complete-item.done { background: rgba(45,80,22,0.06); border-color: rgba(45,80,22,0.15); }
+    .complete-item.done .complete-icon { color: var(--forest); }
+    .complete-item .complete-icon { font-size: 18px; }
+    .complete-item-text { flex: 1; color: var(--clay-mid); }
+    .complete-item.done .complete-item-text { color: var(--gray-500); text-decoration: line-through; }
+    .complete-item-action { font-size: var(--text-xs); color: var(--saffron); font-weight: 600; cursor: pointer; }
+
+    /* ── BOOKINGS TABLE ── */
+    .bookings-table { width: 100%; border-collapse: collapse; }
+    .bookings-table th {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gray-400);
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--sand-dark);
+    }
+    .bookings-table td {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--sand-dark);
+      font-size: var(--text-sm);
+      color: var(--clay-mid);
+      vertical-align: middle;
+    }
+    .bookings-table tr:last-child td { border-bottom: none; }
+    .bookings-table tr:hover td { background: var(--sand); }
+    .booking-traveller {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .booking-avatar-mini {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: white;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status-confirmed { background: rgba(45,80,22,0.1); color: var(--forest); }
+    .status-pending   { background: rgba(242,167,59,0.15); color: #8B6914; }
+    .status-completed { background: var(--sand-dark); color: var(--gray-500); }
+    .status-cancelled { background: rgba(211,47,47,0.08); color: #D32F2F; }
+
+    /* ── TRAIL BUILDER ── */
+    .trail-builder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .trail-builder-card {
+      background: var(--sand);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      border: 1px solid var(--sand-dark);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+    .trail-builder-card.add-new {
+      border: 2px dashed var(--gray-200);
+      background: transparent;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 120px;
+    }
+    .trail-builder-card.add-new:hover { border-color: var(--saffron); background: rgba(232,104,26,0.03); }
+    .trail-builder-icon { font-size: 22px; flex-shrink: 0; }
+    .trail-builder-title { font-weight: 600; color: var(--clay); font-size: var(--text-sm); }
+    .trail-builder-sub { font-size: var(--text-xs); color: var(--gray-400); margin-top: 3px; }
+    .trail-builder-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+
+    /* ── QUICK STATS DONUT ── */
+    .mini-stats { display: flex; flex-direction: column; gap: var(--space-4); }
+    .mini-stat-row { display: flex; align-items: center; gap: var(--space-3); }
+    .mini-stat-icon { font-size: 20px; width: 36px; text-align: center; }
+    .mini-stat-info { flex: 1; }
+    .mini-stat-label { font-size: var(--text-xs); color: var(--gray-400); }
+    .mini-stat-val { font-weight: 700; color: var(--clay); font-size: var(--text-sm); }
+
+    /* Mobile sidebar toggle */
+    .dash-sidebar-toggle {
+      display: none;
+      position: fixed;
+      bottom: var(--space-5);
+      right: var(--space-5);
+      z-index: 100;
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-full);
+      background: var(--clay);
+      color: white;
+      font-size: 22px;
+      border: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-xl);
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .dash-stats { grid-template-columns: repeat(2, 1fr); }
+      .dash-content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .dash-sidebar { transform: translateX(-100%); transition: transform var(--transition-smooth); }
+      .dash-sidebar.open { transform: translateX(0); }
+      .dash-main { margin-left: 0; padding: var(--space-5); padding-top: calc(var(--nav-height) + var(--space-5)); }
+      .dash-sidebar-toggle { display: flex; }
+      .trail-builder-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .dash-stats { grid-template-columns: 1fr 1fr; }
+      .dash-main { padding: var(--space-4); padding-top: calc(var(--nav-height) + var(--space-4)); }
+      .sub-banner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-loader"><div class="nav-logo-mark" style="width:52px;height:52px;font-size:24px;">🧭</div><div class="loader-dots"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+
+<!-- Mobile nav for dashboard -->
+<nav class="nav scrolled" id="main-nav" style="display:none">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-mark">🧭</div><span class="nav-logo-text">Yat<span>rika</span></span></a>
+  </div>
+</nav>
+
+<div class="dash-wrap">
+  <!-- ── SIDEBAR ── -->
+  <aside class="dash-sidebar" id="dash-sidebar" aria-label="Dashboard navigation">
+    <div class="dash-sidebar-logo">
+      <a href="index.html" class="nav-logo" style="text-decoration:none">
+        <div class="nav-logo-mark">🧭</div>
+        <span class="nav-logo-text" style="color:var(--white)">Yat<span>rika</span></span>
+      </a>
+    </div>
+
+    <nav class="dash-nav">
+      <div class="dash-nav-section">Overview</div>
+      <a class="dash-nav-link active" href="#overview" onclick="showSection('overview',this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a class="dash-nav-link" href="#bookings" onclick="showSection('bookings',this)">
+        <span class="nav-icon">📅</span> Bookings
+        <span class="dash-nav-badge">3</span>
+      </a>
+      <a class="dash-nav-link" href="#earnings" onclick="showSection('earnings',this)">
+        <span class="nav-icon">💰</span> Earnings
+      </a>
+
+      <div class="dash-nav-section">My Content</div>
+      <a class="dash-nav-link" href="#trails" onclick="showSection('trails',this)">
+        <span class="nav-icon">🗺️</span> My Trails
+      </a>
+      <a class="dash-nav-link" href="#profile" onclick="showSection('profile',this)">
+        <span class="nav-icon">👤</span> Edit Profile
+      </a>
+      <a class="dash-nav-link" href="#availability" onclick="showSection('availability',this)">
+        <span class="nav-icon">🗓️</span> Availability
+      </a>
+
+      <div class="dash-nav-section">Account</div>
+      <a class="dash-nav-link" href="#subscription" onclick="showSection('subscription',this)">
+        <span class="nav-icon">⭐</span> Subscription
+      </a>
+      <a class="dash-nav-link" href="guide-profile.html">
+        <span class="nav-icon">🔗</span> View Public Profile
+      </a>
+    </nav>
+
+    <div class="dash-sidebar-footer">
+      <div class="dash-guide-mini">
+        <div class="avatar avatar-sm" style="background:linear-gradient(135deg,var(--saffron),var(--turmeric));display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:14px">P</div>
+        <div>
+          <div class="dash-guide-mini-name">Priya Sharma</div>
+          <div class="dash-guide-mini-plan">Pro Plan · Active ✓</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="dash-main" id="dash-main">
+
+    <!-- ── SECTION: OVERVIEW ── -->
+    <div id="sec-overview">
+      <div class="dash-topbar">
+        <div>
+          <div class="dash-greeting">Good afternoon, <span>Priya! 👋</span></div>
+          <div class="dash-date" id="dash-date">Monday, 28 April 2026</div>
+        </div>
+        <div class="dash-topbar-actions">
+          <a href="guide-profile.html" class="btn btn-secondary btn-sm">Preview Profile →</a>
+          <a href="guide-onboarding.html" class="btn btn-primary btn-sm">+ Add Trail</a>
+        </div>
+      </div>
+
+      <!-- Subscription banner -->
+      <div class="sub-banner">
+        <div class="sub-banner-text">
+          <div class="sub-banner-title">🎉 Pro Plan — Early Access (Free until July 2026)</div>
+          <div class="sub-banner-desc">Enjoy unlimited Trails, priority ranking, and full analytics. First payment: ₹499 on 1 August 2026.</div>
+        </div>
+        <a href="#subscription" class="btn btn-white btn-sm" onclick="showSection('subscription')">Manage Plan</a>
+      </div>
+
+      <!-- STAT TILES -->
+      <div class="dash-stats stagger">
+        <div class="stat-tile">
+          <div class="stat-tile-icon stat-tile-icon-saffron">💰</div>
+          <div class="stat-tile-value">₹18,400</div>
+          <div class="stat-tile-label">This month's earnings</div>
+          <div class="stat-tile-change change-up">↑ 23% vs last month</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-icon stat-tile-icon-turmeric">📅</div>
+          <div class="stat-tile-value" data-count="14" data-suffix="">14</div>
+          <div class="stat-tile-label">Bookings this month</div>
+          <div class="stat-tile-change change-up">↑ 4 more than last</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-icon stat-tile-icon-forest">⭐</div>
+          <div class="stat-tile-value">4.9</div>
+          <div class="stat-tile-label">Average rating</div>
+          <div class="stat-tile-change change-up">↑ 0.1 this month</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-icon stat-tile-icon-indigo">👁️</div>
+          <div class="stat-tile-value" data-count="342" data-suffix="">342</div>
+          <div class="stat-tile-label">Profile views this month</div>
+          <div class="stat-tile-change change-up">↑ 61% vs last month</div>
+        </div>
+      </div>
+
+      <!-- Content grid -->
+      <div class="dash-content-grid">
+        <!-- Earnings Chart -->
+        <div class="dash-card animate-on-scroll">
+          <div class="dash-card-title">
+            Monthly Earnings
+            <select style="font-size:var(--text-xs);border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:4px 8px;color:var(--gray-500);cursor:pointer;outline:none">
+              <option>Last 6 months</option>
+              <option>Last 12 months</option>
+            </select>
+          </div>
+          <div class="chart-wrap" id="earnings-chart">
+            <div class="chart-bar-group"><div class="chart-bar-val">₹9k</div><div class="chart-bar" style="height:80px" title="November: ₹9,000"></div><div class="chart-label">Nov</div></div>
+            <div class="chart-bar-group"><div class="chart-bar-val">₹12k</div><div class="chart-bar" style="height:108px" title="December: ₹12,000"></div><div class="chart-label">Dec</div></div>
+            <div class="chart-bar-group"><div class="chart-bar-val">₹11k</div><div class="chart-bar" style="height:99px" title="January: ₹11,000"></div><div class="chart-label">Jan</div></div>
+            <div class="chart-bar-group"><div class="chart-bar-val">₹14k</div><div class="chart-bar" style="height:126px" title="February: ₹14,000"></div><div class="chart-label">Feb</div></div>
+            <div class="chart-bar-group"><div class="chart-bar-val">₹15k</div><div class="chart-bar" style="height:135px" title="March: ₹15,000"></div><div class="chart-label">Mar</div></div>
+            <div class="chart-bar-group"><div class="chart-bar-val">₹18.4k</div><div class="chart-bar current" style="height:166px" title="April: ₹18,400 (current)"></div><div class="chart-label">Apr ●</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--space-5);margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--sand-dark)">
+            <div><div style="font-size:var(--text-sm);color:var(--gray-400)">Total (6 months)</div><div style="font-weight:800;color:var(--clay)">₹79,400</div></div>
+            <div><div style="font-size:var(--text-sm);color:var(--gray-400)">Pending payout</div><div style="font-weight:800;color:var(--saffron)">₹4,200</div></div>
+            <div style="margin-left:auto"><span class="badge badge-verified">● Live</span></div>
+          </div>
+        </div>
+
+        <!-- Profile Completeness -->
+        <div class="dash-card animate-on-scroll">
+          <div class="dash-card-title">Profile Health</div>
+          <div class="profile-complete-card">
+            <div class="complete-score-ring">
+              <svg class="ring-svg" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="var(--sand-dark)" stroke-width="8"/>
+                <circle cx="40" cy="40" r="32" fill="none" stroke="var(--saffron)" stroke-width="8"
+                  stroke-dasharray="201" stroke-dashoffset="30" stroke-linecap="round"
+                  transform="rotate(-90 40 40)"/>
+              </svg>
+              <div>
+                <div class="complete-score-num">85%</div>
+                <div class="complete-score-label">Profile complete</div>
+              </div>
+            </div>
+            <div class="complete-items">
+              <div class="complete-item done"><span class="complete-icon">✓</span><span class="complete-item-text">Profile photo uploaded</span></div>
+              <div class="complete-item done"><span class="complete-icon">✓</span><span class="complete-item-text">Aadhaar verified</span></div>
+              <div class="complete-item done"><span class="complete-icon">✓</span><span class="complete-item-text">Bio written</span></div>
+              <div class="complete-item done"><span class="complete-icon">✓</span><span class="complete-item-text">1 Trail published</span></div>
+              <div class="complete-item"><span class="complete-icon">○</span><span class="complete-item-text">Add 2nd Trail</span><span class="complete-item-action">Add →</span></div>
+              <div class="complete-item"><span class="complete-icon">○</span><span class="complete-item-text">Upload tourism license</span><span class="complete-item-action">Upload →</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Bookings -->
+      <div class="dash-card animate-on-scroll">
+        <div class="dash-card-title">
+          Upcoming Bookings
+          <a href="#bookings" class="btn btn-ghost btn-sm" onclick="showSection('bookings')">View all</a>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="bookings-table">
+            <thead>
+              <tr>
+                <th>Traveller</th>
+                <th>Experience</th>
+                <th>Date</th>
+                <th>People</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:linear-gradient(135deg,var(--saffron),var(--turmeric))">S</div><div><div style="font-weight:600;color:var(--clay)">Siddharth Rao</div><div style="font-size:11px;color:var(--gray-400)">Bengaluru · +91 98765…</div></div></div></td>
+                <td>Heritage Walk</td>
+                <td>29 Apr 2026</td>
+                <td>2</td>
+                <td style="font-weight:700;color:var(--saffron)">₹2,400</td>
+                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+              </tr>
+              <tr>
+                <td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:linear-gradient(135deg,var(--indigo),var(--indigo-light))">A</div><div><div style="font-weight:600;color:var(--clay)">Ananya Mehra</div><div style="font-size:11px;color:var(--gray-400)">Mumbai · +91 91234…</div></div></div></td>
+                <td>Sunrise Walk</td>
+                <td>1 May 2026</td>
+                <td>3</td>
+                <td style="font-weight:700;color:var(--saffron)">₹4,500</td>
+                <td><span class="status-pill status-pending">◌ Pending</span></td>
+              </tr>
+              <tr>
+                <td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:linear-gradient(135deg,var(--forest),var(--forest-light))">R</div><div><div style="font-weight:600;color:var(--clay)">Rohan Joshi</div><div style="font-size:11px;color:var(--gray-400)">Delhi · +91 87654…</div></div></div></td>
+                <td>Food Circuit</td>
+                <td>3 May 2026</td>
+                <td>4</td>
+                <td style="font-weight:700;color:var(--saffron)">₹3,600</td>
+                <td><span class="status-pill status-confirmed">● Confirmed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: BOOKINGS (full) ── -->
+    <div id="sec-bookings" style="display:none">
+      <div class="dash-topbar">
+        <div><div class="dash-greeting">All <span>Bookings</span></div></div>
+        <div class="dash-topbar-actions">
+          <select class="form-select" style="padding:8px 14px;font-size:var(--text-sm)"><option>All time</option><option>This month</option><option>Last 3 months</option></select>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div style="overflow-x:auto">
+          <table class="bookings-table">
+            <thead><tr><th>Traveller</th><th>Experience</th><th>Date</th><th>People</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:linear-gradient(135deg,var(--saffron),var(--turmeric))">S</div><div><div style="font-weight:600;color:var(--clay)">Siddharth Rao</div></div></div></td><td>Heritage Walk</td><td>29 Apr 2026</td><td>2</td><td style="font-weight:700;color:var(--saffron)">₹2,400</td><td><span class="status-pill status-confirmed">● Confirmed</span></td><td><button class="btn btn-ghost btn-sm">Details</button></td></tr>
+              <tr><td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:linear-gradient(135deg,var(--indigo),var(--indigo-light))">A</div><div><div style="font-weight:600;color:var(--clay)">Ananya Mehra</div></div></div></td><td>Sunrise Walk</td><td>1 May 2026</td><td>3</td><td style="font-weight:700;color:var(--saffron)">₹4,500</td><td><span class="status-pill status-pending">◌ Pending</span></td><td><button class="btn btn-primary btn-sm">Accept</button></td></tr>
+              <tr><td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:linear-gradient(135deg,var(--forest),var(--forest-light))">R</div><div><div style="font-weight:600;color:var(--clay)">Rohan Joshi</div></div></div></td><td>Food Circuit</td><td>3 May 2026</td><td>4</td><td style="font-weight:700;color:var(--saffron)">₹3,600</td><td><span class="status-pill status-confirmed">● Confirmed</span></td><td><button class="btn btn-ghost btn-sm">Details</button></td></tr>
+              <tr><td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:linear-gradient(135deg,var(--clay-light),var(--dusty-rose))">M</div><div><div style="font-weight:600;color:var(--clay)">Meena Thomas</div></div></div></td><td>Heritage Walk</td><td>20 Apr 2026</td><td>2</td><td style="font-weight:700;color:var(--gray-400)">₹2,400</td><td><span class="status-pill status-completed">✓ Completed</span></td><td><button class="btn btn-ghost btn-sm">Review</button></td></tr>
+              <tr><td><div class="booking-traveller"><div class="booking-avatar-mini" style="background:var(--gray-300)">K</div><div><div style="font-weight:600;color:var(--clay)">Kiran Patel</div></div></div></td><td>Food Circuit</td><td>15 Apr 2026</td><td>1</td><td style="font-weight:700;color:var(--gray-300);text-decoration:line-through">₹900</td><td><span class="status-pill status-cancelled">✕ Cancelled</span></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: TRAILS ── -->
+    <div id="sec-trails" style="display:none">
+      <div class="dash-topbar">
+        <div><div class="dash-greeting">My <span>Trails</span></div><div class="dash-date">3 published · 2 draft</div></div>
+        <button class="btn btn-primary" onclick="window.showToast('Trail builder opening…','info')">+ Create New Trail</button>
+      </div>
+      <div class="sub-banner" style="background:linear-gradient(135deg,var(--indigo),var(--indigo-light))">
+        <div class="sub-banner-text"><div class="sub-banner-title">💡 Trail tip: Guides with 3+ trails get 40% more bookings</div><div class="sub-banner-desc">Add another trail experience to your profile to boost your visibility in search.</div></div>
+      </div>
+      <div class="trail-builder-grid">
+        <div class="trail-builder-card">
+          <div class="trail-builder-icon">🏛️</div>
+          <div style="flex:1">
+            <div class="trail-builder-title">The Pink City Nobody Sees</div>
+            <div class="trail-builder-sub">3 hrs · ₹1,200/person · Heritage</div>
+            <div style="display:flex;gap:var(--space-2);margin-top:var(--space-2)">
+              <span class="badge badge-verified" style="font-size:10px">Published</span>
+              <span style="font-size:11px;color:var(--gray-400)">47 bookings</span>
+            </div>
+            <div class="trail-builder-actions">
+              <button class="btn btn-secondary btn-sm" onclick="window.showToast('Opening trail editor…','info')">Edit</button>
+              <button class="btn btn-ghost btn-sm">Preview</button>
+            </div>
+          </div>
+        </div>
+        <div class="trail-builder-card">
+          <div class="trail-builder-icon">🍛</div>
+          <div style="flex:1">
+            <div class="trail-builder-title">Jaipur's Secret Food Circuit</div>
+            <div class="trail-builder-sub">2.5 hrs · ₹900/person · Food</div>
+            <div style="display:flex;gap:var(--space-2);margin-top:var(--space-2)">
+              <span class="badge badge-verified" style="font-size:10px">Published</span>
+              <span style="font-size:11px;color:var(--gray-400)">31 bookings</span>
+            </div>
+            <div class="trail-builder-actions">
+              <button class="btn btn-secondary btn-sm" onclick="window.showToast('Opening trail editor…','info')">Edit</button>
+              <button class="btn btn-ghost btn-sm">Preview</button>
+            </div>
+          </div>
+        </div>
+        <div class="trail-builder-card">
+          <div class="trail-builder-icon">🌅</div>
+          <div style="flex:1">
+            <div class="trail-builder-title">Nahargarh at Dawn</div>
+            <div class="trail-builder-sub">3 hrs · ₹1,500/person · Sunrise</div>
+            <div style="display:flex;gap:var(--space-2);margin-top:var(--space-2)">
+              <span class="badge badge-sand" style="font-size:10px">Draft</span>
+            </div>
+            <div class="trail-builder-actions">
+              <button class="btn btn-primary btn-sm" onclick="window.showToast('Trail published!','success')">Publish</button>
+              <button class="btn btn-ghost btn-sm">Edit</button>
+            </div>
+          </div>
+        </div>
+        <div class="trail-builder-card add-new" onclick="window.showToast('Trail builder opening…','info')">
+          <div style="font-size:36px">+</div>
+          <div style="font-weight:600;color:var(--gray-400);font-size:var(--text-sm);margin-top:var(--space-2)">Create new Trail</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTIONS: Earnings / Profile / Availability / Subscription placeholders ── -->
+    <div id="sec-earnings" style="display:none">
+      <div class="dash-topbar"><div class="dash-greeting">My <span>Earnings</span></div></div>
+      <div class="dash-stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:var(--space-6)">
+        <div class="stat-tile"><div class="stat-tile-icon stat-tile-icon-saffron">💰</div><div class="stat-tile-value">₹79,400</div><div class="stat-tile-label">Total (6 months)</div></div>
+        <div class="stat-tile"><div class="stat-tile-icon stat-tile-icon-turmeric">⏳</div><div class="stat-tile-value">₹4,200</div><div class="stat-tile-label">Pending payout</div></div>
+        <div class="stat-tile"><div class="stat-tile-icon stat-tile-icon-forest">📊</div><div class="stat-tile-value">₹1,314</div><div class="stat-tile-label">Avg per booking</div></div>
+      </div>
+      <div class="dash-card"><div class="dash-card-title">Transaction History</div><div style="overflow-x:auto"><table class="bookings-table"><thead><tr><th>Date</th><th>Traveller</th><th>Experience</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td>29 Apr 2026</td><td>Siddharth Rao</td><td>Heritage Walk × 2</td><td style="font-weight:700;color:var(--saffron)">₹2,400</td><td><span class="status-pill status-confirmed">Incoming</span></td></tr><tr><td>20 Apr 2026</td><td>Meena Thomas</td><td>Heritage Walk × 2</td><td style="font-weight:700;color:var(--clay)">₹2,400</td><td><span class="status-pill status-completed">Paid out</span></td></tr></tbody></table></div></div>
+    </div>
+    <div id="sec-profile" style="display:none">
+      <div class="dash-topbar"><div class="dash-greeting">Edit <span>Profile</span></div><button class="btn btn-primary" onclick="window.showToast('Changes saved!','success')">Save Changes</button></div>
+      <div class="dash-card"><div class="dash-card-title">Profile Details</div><div style="display:flex;flex-direction:column;gap:var(--space-5)"><div class="form-group"><label class="form-label">Display name</label><input class="form-input" value="Priya Sharma" /></div><div class="form-group"><label class="form-label">Bio</label><textarea class="form-input form-textarea">I grew up in the gali-mohallas of the walled city…</textarea></div><div class="form-group"><label class="form-label">Half day rate (₹)</label><input class="form-input" type="number" value="1200" /></div></div></div>
+    </div>
+    <div id="sec-availability" style="display:none">
+      <div class="dash-topbar"><div class="dash-greeting">Set <span>Availability</span></div></div>
+      <div class="dash-card"><div class="dash-card-title">May 2026</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:var(--space-2);text-align:center"><?php for($i=1;$i<=31;$i++){echo "<div style='padding:10px;border-radius:var(--radius-md);cursor:pointer;font-size:13px;font-weight:600;background:rgba(45,80,22,0.08);color:var(--forest);border:1px solid rgba(45,80,22,0.1)' onclick='this.style.background=(this.style.background.includes(\"45,80\") ? \"rgba(211,47,47,0.08)\" : \"rgba(45,80,22,0.08)\")'>$i</div>";}?></div><div style="display:flex;gap:var(--space-4);margin-top:var(--space-4);font-size:var(--text-xs)"><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:rgba(45,80,22,0.15);display:inline-block"></span>Available</span><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:rgba(211,47,47,0.1);display:inline-block"></span>Blocked</span></div></div>
+    </div>
+    <div id="sec-subscription" style="display:none">
+      <div class="dash-topbar"><div class="dash-greeting">Your <span>Subscription</span></div></div>
+      <div class="sub-banner"><div class="sub-banner-text"><div class="sub-banner-title">🎉 Pro Plan — Free until 31 July 2026</div><div class="sub-banner-desc">After that, ₹499/month. Cancel anytime.</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
+        <div class="dash-card" style="border:2px solid var(--saffron)"><div style="font-weight:700;color:var(--clay);margin-bottom:var(--space-2)">Starter — ₹299/mo</div><div style="font-size:var(--text-sm);color:var(--gray-400)">2 trails · Basic ranking</div></div>
+        <div class="dash-card" style="border:2px solid var(--saffron);position:relative"><div class="pricing-card-tag" style="top:-12px;left:50%;transform:translateX(-50%);position:absolute;background:var(--saffron);color:white;font-size:11px;font-weight:700;padding:4px 14px;border-radius:99px">Current Plan</div><div style="font-weight:700;color:var(--clay);margin-bottom:var(--space-2)">Pro — ₹499/mo</div><div style="font-size:var(--text-sm);color:var(--gray-400)">Unlimited trails · Priority ranking · Analytics</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Mobile sidebar toggle -->
+<button class="dash-sidebar-toggle" id="dash-toggle" aria-label="Toggle navigation" onclick="document.getElementById('dash-sidebar').classList.toggle('open')">☰</button>
+
+<script src="js/main.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+  // Dashboard section switching
+  function showSection(name, linkEl) {
+    ['overview','bookings','earnings','trails','profile','availability','subscription'].forEach(s => {
+      const el = document.getElementById('sec-' + s);
+      if (el) el.style.display = s === name ? 'block' : 'none';
+    });
+    document.querySelectorAll('.dash-nav-link').forEach(l => l.classList.remove('active'));
+    if (linkEl) linkEl.classList.add('active');
+    window.scrollTo(0, 0);
+    return false;
+  }
+  // Set date
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+</script>
+</body>
+</html>

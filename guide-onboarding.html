@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Become a Guide on Yatrika — Earn on Your Own Terms</title>
+  <meta name="description" content="Join Yatrika as a verified local guide. Set your own price, keep 100% of earnings. Aadhaar verification via DigiLocker. Start for ₹299/month." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    body { background: var(--sand); }
+
+    /* ── ONBOARDING LAYOUT ── */
+    .onboard-wrap {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+    }
+
+    /* Side panel */
+    .onboard-panel {
+      background: linear-gradient(160deg, var(--clay) 0%, var(--clay-mid) 60%, var(--saffron-dark) 100%);
+      padding: var(--space-12) var(--space-10);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .onboard-panel::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: rgba(232,104,26,0.12);
+      pointer-events: none;
+    }
+    .onboard-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 250px; height: 250px;
+      border-radius: 50%;
+      background: rgba(242,167,59,0.08);
+      pointer-events: none;
+    }
+    .onboard-panel-inner { position: relative; z-index: 1; }
+    .onboard-panel-logo { margin-bottom: var(--space-10); }
+    .onboard-panel-title {
+      font-family: var(--font-heading);
+      font-size: clamp(var(--text-2xl), 3vw, var(--text-4xl));
+      color: var(--white);
+      line-height: var(--leading-tight);
+      margin-bottom: var(--space-4);
+    }
+    .onboard-panel-title em { color: var(--turmeric-light); font-style: italic; }
+    .onboard-panel-sub {
+      font-size: var(--text-base);
+      color: rgba(251,245,236,0.7);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-8);
+    }
+    .onboard-perks { display: flex; flex-direction: column; gap: var(--space-4); }
+    .onboard-perk {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(8px);
+    }
+    .onboard-perk-icon {
+      font-size: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .onboard-perk-title { font-weight: 700; color: var(--white); font-size: var(--text-sm); }
+    .onboard-perk-desc { font-size: var(--text-xs); color: rgba(251,245,236,0.6); margin-top: 2px; }
+    .onboard-panel-note {
+      margin-top: var(--space-8);
+      padding: var(--space-4);
+      background: rgba(242,167,59,0.15);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      color: var(--turmeric-light);
+      border: 1px solid rgba(242,167,59,0.25);
+    }
+
+    /* Form area */
+    .onboard-form-area {
+      background: var(--cream);
+      overflow-y: auto;
+      height: 100vh;
+      padding: var(--space-8);
+      display: flex;
+      flex-direction: column;
+    }
+    .onboard-form-header {
+      margin-bottom: var(--space-8);
+    }
+    .onboard-form-step-label {
+      font-size: var(--text-xs);
+      color: var(--saffron);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: var(--space-2);
+    }
+    .onboard-form-title {
+      font-family: var(--font-heading);
+      font-size: var(--text-2xl);
+      color: var(--clay);
+      margin-bottom: var(--space-2);
+    }
+    .onboard-form-sub { font-size: var(--text-sm); color: var(--gray-500); }
+
+    /* Step progress */
+    .onboard-steps {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-8);
+    }
+    .onboard-step-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: var(--gray-200);
+      transition: background var(--transition-smooth);
+    }
+    .onboard-step-bar.done { background: var(--forest); }
+    .onboard-step-bar.active { background: var(--saffron); }
+
+    /* Step panels */
+    .step-panel { display: none; flex-direction: column; gap: var(--space-5); flex: 1; }
+    .step-panel.active { display: flex; animation: fadeInUp 0.4s ease both; }
+
+    /* Photo upload */
+    .photo-upload-zone {
+      border: 2px dashed var(--gray-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-10) var(--space-6);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      background: var(--white);
+    }
+    .photo-upload-zone:hover, .photo-upload-zone.dragover {
+      border-color: var(--saffron);
+      background: rgba(232,104,26,0.03);
+    }
+    .photo-upload-icon { font-size: 48px; margin-bottom: var(--space-3); }
+    .photo-upload-title { font-weight: 600; color: var(--clay); margin-bottom: var(--space-1); }
+    .photo-upload-hint { font-size: var(--text-sm); color: var(--gray-400); }
+
+    /* Specialty grid */
+    .specialty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+    }
+    .specialty-card {
+      padding: var(--space-4);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      background: var(--white);
+    }
+    .specialty-card:hover, .specialty-card.selected {
+      border-color: var(--saffron);
+      background: rgba(232,104,26,0.05);
+    }
+    .specialty-card.selected { box-shadow: 0 0 0 3px rgba(232,104,26,0.15); }
+    .specialty-emoji { font-size: 28px; margin-bottom: var(--space-2); }
+    .specialty-label { font-size: var(--text-xs); font-weight: 600; color: var(--clay-mid); }
+
+    /* Aadhaar step */
+    .aadhaar-box {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      border: 1px solid var(--sand-dark);
+    }
+    .aadhaar-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--sand-dark);
+    }
+    .aadhaar-logo-mark {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #FF6B00, #FF9500);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+    }
+    .aadhaar-logo-text { font-weight: 700; color: var(--clay); }
+    .aadhaar-logo-sub { font-size: var(--text-xs); color: var(--gray-400); }
+    .digilocker-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #0A3D62, #1E5F8B);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: var(--text-base);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      transition: all var(--transition-base);
+      margin-top: var(--space-4);
+    }
+    .digilocker-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(10,61,98,0.3); }
+    .file-upload-area {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .file-upload-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      background: var(--sand);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--sand-dark);
+    }
+    .file-upload-icon { font-size: 28px; }
+    .file-upload-info { flex: 1; }
+    .file-upload-name { font-weight: 600; color: var(--clay); font-size: var(--text-sm); }
+    .file-upload-hint { font-size: var(--text-xs); color: var(--gray-400); }
+    .file-upload-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--saffron);
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: var(--saffron);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+    .file-upload-btn:hover { background: var(--saffron); color: var(--white); }
+
+    /* Pricing step */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+    .pricing-card {
+      padding: var(--space-6);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-xl);
+      background: var(--white);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+    .pricing-card:hover { border-color: var(--saffron); }
+    .pricing-card.selected {
+      border-color: var(--saffron);
+      box-shadow: 0 0 0 3px rgba(232,104,26,0.15);
+    }
+    .pricing-card-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--saffron);
+      color: var(--white);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+    .pricing-card-name { font-weight: 700; color: var(--clay); margin-bottom: var(--space-1); }
+    .pricing-card-amount {
+      font-size: var(--text-3xl);
+      font-weight: 900;
+      color: var(--clay);
+      line-height: 1;
+      margin-bottom: var(--space-1);
+    }
+    .pricing-card-amount span { font-size: var(--text-base); font-weight: 400; color: var(--gray-400); }
+    .pricing-card-features { margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+    .pricing-card-feature { font-size: var(--text-xs); color: var(--gray-500); display: flex; align-items: center; gap: var(--space-2); }
+
+    /* Nav actions */
+    .onboard-nav-actions {
+      display: flex;
+      gap: var(--space-3);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--sand-dark);
+      margin-top: auto;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .onboard-wrap { grid-template-columns: 1fr; }
+      .onboard-panel { display: none; }
+      .onboard-form-area { height: auto; min-height: 100vh; padding-top: calc(var(--nav-height) + var(--space-8)); }
+    }
+    @media (max-width: 480px) {
+      .specialty-grid { grid-template-columns: repeat(2, 1fr); }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .onboard-form-area { padding: var(--space-5); padding-top: calc(var(--nav-height) + var(--space-5)); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-loader"><div class="nav-logo-mark" style="width:52px;height:52px;font-size:24px;">🧭</div><div class="loader-dots"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+
+<!-- NAV (positioned over form area) -->
+<nav class="nav scrolled" id="main-nav" style="position:absolute">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-mark">🧭</div><span class="nav-logo-text">Yat<span>rika</span></span></a>
+    <div class="nav-actions">
+      <span style="font-size:var(--text-sm);color:var(--gray-400)">Already a guide?</span>
+      <a href="guide-dashboard.html" class="btn btn-ghost btn-sm">Sign In</a>
+    </div>
+  </div>
+</nav>
+
+<div class="onboard-wrap">
+  <!-- SIDE PANEL -->
+  <aside class="onboard-panel">
+    <div class="onboard-panel-inner">
+      <div class="onboard-panel-logo">
+        <div class="nav-logo"><div class="nav-logo-mark">🧭</div><span class="nav-logo-text" style="color:var(--white)">Yat<span>rika</span></span></div>
+      </div>
+      <h1 class="onboard-panel-title">Turn your city into <em>your</em> income</h1>
+      <p class="onboard-panel-sub">Yatrika gives individual guides the platform agencies never offered them — your name, your price, your story.</p>
+      <div class="onboard-perks">
+        <div class="onboard-perk">
+          <div class="onboard-perk-icon">💯</div>
+          <div><div class="onboard-perk-title">Keep 100% of every booking</div><div class="onboard-perk-desc">Zero commission. You earn what you set. Always.</div></div>
+        </div>
+        <div class="onboard-perk">
+          <div class="onboard-perk-icon">🗺️</div>
+          <div><div class="onboard-perk-title">Build your Guide Trails</div><div class="onboard-perk-desc">Create curated experience pages that showcase your unique local knowledge.</div></div>
+        </div>
+        <div class="onboard-perk">
+          <div class="onboard-perk-icon">🪪</div>
+          <div><div class="onboard-perk-title">Aadhaar-verified trust badge</div><div class="onboard-perk-desc">Your verified profile stands out. Travellers book guides they trust.</div></div>
+        </div>
+        <div class="onboard-perk">
+          <div class="onboard-perk-icon">📱</div>
+          <div><div class="onboard-perk-title">Instant UPI payments</div><div class="onboard-perk-desc">Payments land in your account directly. No waiting, no middlemen.</div></div>
+        </div>
+      </div>
+      <div class="onboard-panel-note">
+        🚀 Currently onboarding guides in Jaipur &amp; Varanasi. Applications reviewed within 48 hours.
+      </div>
+    </div>
+  </aside>
+
+  <!-- FORM AREA -->
+  <main class="onboard-form-area" id="onboard-main">
+    <!-- Step progress bars -->
+    <div class="onboard-steps" id="step-bars">
+      <div class="onboard-step-bar active" id="bar-1"></div>
+      <div class="onboard-step-bar" id="bar-2"></div>
+      <div class="onboard-step-bar" id="bar-3"></div>
+      <div class="onboard-step-bar" id="bar-4"></div>
+    </div>
+
+    <!-- ── STEP 1: Basic Info ── -->
+    <div class="step-panel active" id="step-1">
+      <div class="onboard-form-header">
+        <div class="onboard-form-step-label">Step 1 of 4</div>
+        <div class="onboard-form-title">Tell us about yourself</div>
+        <div class="onboard-form-sub">Your basic info to get started. Takes about 2 minutes.</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
+        <div class="form-group">
+          <label class="form-label form-label-req" for="first-name">First name</label>
+          <input type="text" id="first-name" class="form-input" placeholder="Priya" autocomplete="given-name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label form-label-req" for="last-name">Last name</label>
+          <input type="text" id="last-name" class="form-input" placeholder="Sharma" autocomplete="family-name" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label form-label-req" for="phone">Mobile number (WhatsApp)</label>
+        <div style="display:flex;gap:var(--space-2)">
+          <div style="padding:12px 14px;background:var(--sand);border:2px solid var(--gray-200);border-radius:var(--radius-md);font-size:var(--text-sm);color:var(--clay);white-space:nowrap">🇮🇳 +91</div>
+          <input type="tel" id="phone" class="form-input" placeholder="98765 43210" autocomplete="tel" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label form-label-req" for="email">Email address</label>
+        <input type="email" id="email" class="form-input" placeholder="priya@example.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label form-label-req" for="city">Your city</label>
+        <select id="city" class="form-input form-select">
+          <option value="">Select your city</option>
+          <option value="jaipur" selected>Jaipur</option>
+          <option value="varanasi">Varanasi</option>
+          <option value="kerala">Kerala (Alleppey / Munnar)</option>
+          <option value="manali">Manali / Himachal</option>
+          <option value="goa">Goa</option>
+          <option value="hampi">Hampi</option>
+          <option value="other">Other (we'll reach out)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label form-label-req">Languages you guide in</label>
+        <div class="filter-chips chip-group" data-multi="true" id="lang-chips" style="gap:var(--space-2)">
+          <span class="chip active">Hindi</span>
+          <span class="chip active">English</span>
+          <span class="chip">Marwari</span>
+          <span class="chip">Bengali</span>
+          <span class="chip">Malayalam</span>
+          <span class="chip">Tamil</span>
+          <span class="chip">Telugu</span>
+          <span class="chip">French</span>
+          <span class="chip">German</span>
+          <span class="chip">Japanese</span>
+        </div>
+      </div>
+
+      <div class="onboard-nav-actions">
+        <button class="btn btn-primary btn-lg" style="flex:1" onclick="goToStep(2)" id="step1-next">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: Profile & Specialties ── -->
+    <div class="step-panel" id="step-2">
+      <div class="onboard-form-header">
+        <div class="onboard-form-step-label">Step 2 of 4</div>
+        <div class="onboard-form-title">Your specialties &amp; story</div>
+        <div class="onboard-form-sub">Help travellers understand why you're the right guide for them.</div>
+      </div>
+
+      <!-- Photo upload -->
+      <div class="form-group">
+        <label class="form-label form-label-req">Profile photo</label>
+        <div class="photo-upload-zone" id="photo-zone" onclick="document.getElementById('photo-input').click()">
+          <div class="photo-upload-icon">📷</div>
+          <div class="photo-upload-title">Upload your best photo</div>
+          <p class="photo-upload-hint">Clear face visible, good lighting. JPG or PNG, max 5MB.<br>This is the first thing travellers see.</p>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" style="display:none" />
+      </div>
+
+      <!-- Specialties -->
+      <div class="form-group">
+        <label class="form-label form-label-req">What do you specialise in? (choose up to 3)</label>
+        <div class="specialty-grid" id="specialty-grid">
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">🏛️</div><div class="specialty-label">Heritage</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">🍛</div><div class="specialty-label">Food</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">🌿</div><div class="specialty-label">Nature</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">🏔️</div><div class="specialty-label">Adventure</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">🕉️</div><div class="specialty-label">Spiritual</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">📸</div><div class="specialty-label">Photography</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">🎭</div><div class="specialty-label">Culture</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">🗺️</div><div class="specialty-label">Offbeat</div></div>
+          <div class="specialty-card" onclick="toggleSpecialty(this)"><div class="specialty-emoji">👗</div><div class="specialty-label">Textile</div></div>
+        </div>
+      </div>
+
+      <!-- Bio -->
+      <div class="form-group">
+        <label class="form-label form-label-req" for="guide-bio">Your bio — in your own words</label>
+        <textarea id="guide-bio" class="form-input form-textarea" placeholder="I grew up in the walled city. My father was a dyer, my grandfather a perfumer… Tell travellers your story. What makes you the guide they should choose?" rows="5"></textarea>
+        <p class="form-hint">Tip: The most-booked guides write like they're talking to a friend, not filling a form.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="years-exp">Years of guiding experience</label>
+        <select id="years-exp" class="form-input form-select">
+          <option>Less than 1 year</option>
+          <option>1–2 years</option>
+          <option selected>3–5 years</option>
+          <option>6–10 years</option>
+          <option>10+ years</option>
+        </select>
+      </div>
+
+      <div class="onboard-nav-actions">
+        <button class="btn btn-ghost" onclick="goToStep(1)">← Back</button>
+        <button class="btn btn-primary btn-lg" style="flex:1" onclick="goToStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Verification ── -->
+    <div class="step-panel" id="step-3">
+      <div class="onboard-form-header">
+        <div class="onboard-form-step-label">Step 3 of 4</div>
+        <div class="onboard-form-title">Verify your identity</div>
+        <div class="onboard-form-sub">All guides on Yatrika are Aadhaar-verified. This gives travellers the trust to book you directly.</div>
+      </div>
+
+      <!-- DigiLocker -->
+      <div class="aadhaar-box">
+        <div class="aadhaar-logo">
+          <div class="aadhaar-logo-mark">🏛️</div>
+          <div>
+            <div class="aadhaar-logo-text">Aadhaar Verification via DigiLocker</div>
+            <div class="aadhaar-logo-sub">Powered by India's Official Digital Document Wallet</div>
+          </div>
+        </div>
+        <p style="font-size:var(--text-sm);color:var(--gray-500);line-height:var(--leading-relaxed)">
+          We use DigiLocker — the Government of India's official platform — to verify your Aadhaar. Your Aadhaar number is <strong>never stored</strong> on our servers. We only receive a verified status confirmation.
+        </p>
+        <button class="digilocker-btn" id="digilocker-btn" onclick="simulateDigilocker()">
+          <span style="font-size:20px">🔐</span>
+          Connect with DigiLocker
+        </button>
+
+        <div id="aadhaar-verified-state" style="display:none;margin-top:var(--space-4);padding:var(--space-4);background:rgba(45,80,22,0.08);border:1px solid rgba(45,80,22,0.2);border-radius:var(--radius-lg);display:none;align-items:center;gap:var(--space-3)">
+          <span style="font-size:28px">✅</span>
+          <div>
+            <div style="font-weight:700;color:var(--forest)">Identity Verified</div>
+            <div style="font-size:var(--text-xs);color:var(--gray-500)">Your Aadhaar has been verified via DigiLocker</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- License upload -->
+      <div class="form-group">
+        <label class="form-label">Tourism license / Certificate (optional but recommended)</label>
+        <p class="form-hint" style="margin-bottom:var(--space-3)">If you hold a State Tourism Board or Ministry of Tourism certification, uploading it gives your profile a "Licensed Guide" badge.</p>
+        <div class="file-upload-area">
+          <div class="file-upload-row">
+            <div class="file-upload-icon">📄</div>
+            <div class="file-upload-info">
+              <div class="file-upload-name">Tourism License</div>
+              <div class="file-upload-hint">PDF, JPG or PNG · Max 10MB</div>
+            </div>
+            <button class="file-upload-btn" onclick="document.getElementById('license-input').click()">Upload</button>
+            <input type="file" id="license-input" accept=".pdf,.jpg,.png" style="display:none" />
+          </div>
+          <div class="file-upload-row">
+            <div class="file-upload-icon">🪪</div>
+            <div class="file-upload-info">
+              <div class="file-upload-name">Govt. Photo ID (alternate)</div>
+              <div class="file-upload-hint">Driving License, Passport · Optional</div>
+            </div>
+            <button class="file-upload-btn" onclick="document.getElementById('id-input').click()">Upload</button>
+            <input type="file" id="id-input" accept=".pdf,.jpg,.png" style="display:none" />
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:var(--space-4);background:var(--sand);border-radius:var(--radius-lg);font-size:var(--text-xs);color:var(--gray-500);line-height:var(--leading-relaxed)">
+        🔒 All documents are encrypted at rest and in transit. We comply with DPDP Act 2023. Your data is used only for verification and will not be shared with third parties.
+      </div>
+
+      <div class="onboard-nav-actions">
+        <button class="btn btn-ghost" onclick="goToStep(2)">← Back</button>
+        <button class="btn btn-primary btn-lg" style="flex:1" onclick="goToStep(4)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: Pricing & Plan ── -->
+    <div class="step-panel" id="step-4">
+      <div class="onboard-form-header">
+        <div class="onboard-form-step-label">Step 4 of 4</div>
+        <div class="onboard-form-title">Set your pricing &amp; plan</div>
+        <div class="onboard-form-sub">You keep 100% of every booking. The platform runs on a flat monthly subscription.</div>
+      </div>
+
+      <!-- Your price -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
+        <div class="form-group">
+          <label class="form-label form-label-req" for="price-half">Half day rate (₹)</label>
+          <input type="number" id="price-half" class="form-input" placeholder="e.g. 1200" min="300" max="10000" step="50" />
+          <p class="form-hint">Suggested: ₹800–₹2,000</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="price-full">Full day rate (₹)</label>
+          <input type="number" id="price-full" class="form-input" placeholder="e.g. 2200" min="600" max="20000" step="100" />
+          <p class="form-hint">Usually 1.5–2× half day</p>
+        </div>
+      </div>
+
+      <!-- Subscription plan -->
+      <div class="form-group">
+        <label class="form-label form-label-req">Choose your monthly plan</label>
+        <div class="pricing-grid" id="pricing-grid">
+          <div class="pricing-card selected" onclick="selectPlan(this,'starter')" id="plan-starter">
+            <div class="pricing-card-name">Starter</div>
+            <div class="pricing-card-amount">₹299 <span>/ month</span></div>
+            <p style="font-size:var(--text-xs);color:var(--gray-400);margin-top:var(--space-2)">Best for getting started</p>
+            <div class="pricing-card-features">
+              <div class="pricing-card-feature">✓ Full profile listing</div>
+              <div class="pricing-card-feature">✓ Up to 2 active Trails</div>
+              <div class="pricing-card-feature">✓ UPI booking system</div>
+              <div class="pricing-card-feature">✓ Aadhaar verified badge</div>
+              <div class="pricing-card-feature" style="color:var(--gray-300)">✕ Priority ranking</div>
+            </div>
+          </div>
+          <div class="pricing-card" onclick="selectPlan(this,'pro')" id="plan-pro" style="position:relative">
+            <div class="pricing-card-tag">Most Popular</div>
+            <div class="pricing-card-name">Pro</div>
+            <div class="pricing-card-amount">₹499 <span>/ month</span></div>
+            <p style="font-size:var(--text-xs);color:var(--gray-400);margin-top:var(--space-2)">For serious guides</p>
+            <div class="pricing-card-features">
+              <div class="pricing-card-feature">✓ Everything in Starter</div>
+              <div class="pricing-card-feature">✓ Unlimited Trails</div>
+              <div class="pricing-card-feature">✓ Priority ranking boost</div>
+              <div class="pricing-card-feature">✓ Analytics dashboard</div>
+              <div class="pricing-card-feature">✓ Featured profile placement</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:var(--space-3);padding:var(--space-3) var(--space-4);background:rgba(45,80,22,0.07);border-radius:var(--radius-lg);font-size:var(--text-sm);color:var(--forest);font-weight:500">
+          🎉 First 3 months free for early-access guides in Jaipur &amp; Varanasi.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="upi-id">Your UPI ID (payments go here)</label>
+        <input type="text" id="upi-id" class="form-input" placeholder="yourname@upi" />
+        <p class="form-hint">Payments from travellers land directly in your UPI account.</p>
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex;align-items:flex-start;gap:var(--space-3);cursor:pointer;font-size:var(--text-sm);color:var(--clay-mid)">
+          <input type="checkbox" id="terms-check" style="margin-top:3px;accent-color:var(--saffron)" />
+          I agree to Yatrika's <a href="#" style="color:var(--saffron)">Terms of Service</a> and <a href="#" style="color:var(--saffron)">Guide Guidelines</a>. I confirm all submitted information is accurate and I am legally permitted to offer guided tours.
+        </label>
+      </div>
+
+      <div class="onboard-nav-actions">
+        <button class="btn btn-ghost" onclick="goToStep(3)">← Back</button>
+        <button class="btn btn-primary btn-xl" style="flex:1" onclick="submitOnboarding()" id="submit-btn">Submit Application 🚀</button>
+      </div>
+    </div>
+
+    <!-- ── SUCCESS STATE ── -->
+    <div class="step-panel" id="step-success" style="align-items:center;text-align:center;justify-content:center;flex:1">
+      <div style="font-size:80px;animation:float 3s ease-in-out infinite">🎉</div>
+      <h2 style="font-family:var(--font-heading);font-size:var(--text-3xl);color:var(--clay);margin-top:var(--space-4)">Application submitted!</h2>
+      <p style="color:var(--gray-500);max-width:360px;line-height:var(--leading-relaxed);margin-top:var(--space-3)">
+        Our team will review your application within 48 hours. You'll receive an SMS and WhatsApp confirmation. Welcome to Yatrika! 🧭
+      </p>
+      <div style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-8);width:100%;max-width:320px">
+        <a href="guide-dashboard.html" class="btn btn-primary btn-lg">Go to Dashboard →</a>
+        <a href="index.html" class="btn btn-ghost">Back to Home</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  let currentStep = 1;
+  const totalSteps = 4;
+
+  function goToStep(n) {
+    if (n < 1 || n > totalSteps + 1) return;
+    document.getElementById('step-' + currentStep)?.classList.remove('active');
+    document.getElementById('step-' + n)?.classList.add('active');
+    
+    // Update bars
+    for (let i = 1; i <= totalSteps; i++) {
+      const bar = document.getElementById('bar-' + i);
+      if (!bar) continue;
+      bar.className = 'onboard-step-bar ' + (i < n ? 'done' : i === n ? 'active' : '');
+    }
+    currentStep = n;
+    document.getElementById('onboard-main').scrollTop = 0;
+  }
+
+  function toggleSpecialty(el) {
+    const grid = document.getElementById('specialty-grid');
+    const selected = grid.querySelectorAll('.specialty-card.selected');
+    if (el.classList.contains('selected')) {
+      el.classList.remove('selected');
+    } else if (selected.length < 3) {
+      el.classList.add('selected');
+    } else {
+      window.showToast('You can select up to 3 specialties', 'info');
+    }
+  }
+
+  function selectPlan(el, plan) {
+    document.querySelectorAll('.pricing-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function simulateDigilocker() {
+    const btn = document.getElementById('digilocker-btn');
+    btn.innerHTML = '<span>⏳</span> Connecting to DigiLocker…';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.style.display = 'none';
+      const state = document.getElementById('aadhaar-verified-state');
+      state.style.display = 'flex';
+      window.showToast('Aadhaar verified successfully!', 'success');
+    }, 2000);
+  }
+
+  function submitOnboarding() {
+    if (!document.getElementById('terms-check').checked) {
+      window.showToast('Please agree to the Terms of Service', 'error');
+      return;
+    }
+    document.getElementById('step-4').classList.remove('active');
+    document.getElementById('step-success').classList.add('active');
+    document.getElementById('step-bars').style.display = 'none';
+  }
+</script>
+</body>
+</html>

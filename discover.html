@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Local Guides in India — Yatrika</title>
+  <meta name="description" content="Browse and compare verified local tour guides across India. Filter by city, language, specialty, and price. Book directly via UPI." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <style>
+    body { background: var(--sand); }
+
+    /* ── DISCOVER HEADER ── */
+    .discover-header {
+      background: linear-gradient(135deg, var(--clay) 0%, var(--clay-mid) 100%);
+      padding-top: calc(var(--nav-height) + var(--space-10));
+      padding-bottom: var(--space-10);
+    }
+    .discover-header h1 {
+      color: var(--white);
+      font-size: clamp(var(--text-2xl), 4vw, var(--text-4xl));
+      margin-bottom: var(--space-2);
+    }
+    .discover-header p {
+      color: rgba(251,245,236,0.7);
+      font-size: var(--text-base);
+      margin-bottom: var(--space-6);
+    }
+    .discover-search { max-width: 720px; }
+
+    /* ── LAYOUT ── */
+    .discover-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: var(--space-8);
+      align-items: start;
+      padding-block: var(--space-8);
+    }
+
+    /* ── SIDEBAR FILTERS ── */
+    .filter-sidebar {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--sand-dark);
+      position: sticky;
+      top: calc(var(--nav-height) + var(--space-4));
+    }
+    .filter-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--clay);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--sand-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .filter-reset {
+      font-size: var(--text-xs);
+      color: var(--saffron);
+      cursor: pointer;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      background: none;
+      border: none;
+    }
+    .filter-section {
+      margin-bottom: var(--space-6);
+      padding-bottom: var(--space-6);
+      border-bottom: 1px solid var(--sand-dark);
+    }
+    .filter-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .filter-section-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--clay);
+      margin-bottom: var(--space-4);
+    }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .filter-chip-group { display: flex; flex-direction: column; gap: var(--space-3); }
+    .filter-checkbox {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      cursor: pointer;
+      font-size: var(--text-sm);
+      color: var(--clay-mid);
+    }
+    .filter-checkbox input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--saffron);
+      cursor: pointer;
+    }
+    .range-wrap { display: flex; flex-direction: column; gap: var(--space-3); }
+    .range-labels { display: flex; justify-content: space-between; }
+    .range-label { font-size: var(--text-xs); color: var(--gray-500); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--saffron);
+      cursor: pointer;
+    }
+    .rating-filter { display: flex; flex-direction: column; gap: var(--space-3); }
+    .rating-option {
+      display: flex; align-items: center; gap: var(--space-3);
+      cursor: pointer;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--sand-dark);
+      transition: all var(--transition-fast);
+      font-size: var(--text-sm);
+    }
+    .rating-option:hover, .rating-option.active {
+      border-color: var(--saffron);
+      background: rgba(232,104,26,0.05);
+    }
+    .apply-filters {
+      width: 100%;
+      margin-top: var(--space-4);
+    }
+
+    /* ── RESULTS ── */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+    }
+    .results-count {
+      font-size: var(--text-base);
+      color: var(--clay);
+      font-weight: 600;
+    }
+    .results-count span { color: var(--saffron); }
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+    .sort-label { font-size: var(--text-sm); color: var(--gray-500); white-space: nowrap; }
+    .sort-select {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-200);
+      background: var(--white);
+      font-size: var(--text-sm);
+      color: var(--clay);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Active filters bar */
+    .active-filters {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-5);
+    }
+    .active-filter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 5px 12px;
+      background: rgba(232,104,26,0.1);
+      border: 1px solid rgba(232,104,26,0.25);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      color: var(--saffron-dark);
+      font-weight: 500;
+    }
+    .active-filter-tag button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--saffron);
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    /* Guide grid */
+    .guides-results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-5);
+    }
+
+    /* Guide card wide variant */
+    .guide-card-wide {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: transform var(--transition-slow), box-shadow var(--transition-smooth);
+      border: 1px solid rgba(61,28,12,0.06);
+      text-decoration: none;
+      color: inherit;
+    }
+    .guide-card-wide:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .guide-card-wide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      min-height: 200px;
+    }
+    .guide-card-wide-body {
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .guide-card-wide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .guide-card-wide-name {
+      font-family: var(--font-heading);
+      font-size: var(--text-lg);
+      color: var(--clay);
+    }
+    .guide-card-wide-specialties {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-top: var(--space-1);
+    }
+    .guide-card-wide-bio {
+      font-size: var(--text-sm);
+      color: var(--gray-500);
+      line-height: var(--leading-relaxed);
+      flex: 1;
+    }
+    .guide-card-wide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--sand-dark);
+    }
+
+    /* Load More */
+    .load-more-wrap {
+      text-align: center;
+      padding-top: var(--space-8);
+    }
+
+    /* Mobile filter toggle */
+    .mobile-filter-btn {
+      display: none;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 10px 18px;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--clay);
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-overlay-mobile {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(61,28,12,0.5);
+      z-index: 200;
+    }
+    .filter-sidebar-mobile {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: min(320px, 90vw);
+      overflow-y: auto;
+      z-index: 201;
+      background: var(--white);
+      padding: var(--space-6);
+      transform: translateX(-100%);
+      transition: transform var(--transition-smooth);
+    }
+    .filter-sidebar-mobile.open { transform: translateX(0); }
+    .filter-overlay-mobile.open { display: block; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .discover-layout { grid-template-columns: 240px 1fr; }
+      .guides-results-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .discover-layout { grid-template-columns: 1fr; }
+      .filter-sidebar { display: none; }
+      .mobile-filter-btn { display: flex; }
+      .filter-sidebar-mobile { display: block; }
+      .guides-results-grid { grid-template-columns: 1fr; }
+      .guide-card-wide { grid-template-columns: 120px 1fr; }
+      .guide-card-wide-img { min-height: 160px; }
+    }
+    @media (max-width: 480px) {
+      .guide-card-wide { grid-template-columns: 1fr; }
+      .guide-card-wide-img { height: 180px; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-loader"><div class="nav-logo-mark" style="width:52px;height:52px;font-size:24px;">🧭</div><div class="loader-dots"><div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div></div></div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-mark">🧭</div><span class="nav-logo-text">Yat<span>rika</span></span></a>
+    <div class="nav-links">
+      <a href="discover.html" class="nav-link">Find a Guide</a>
+      <a href="index.html#how-it-works" class="nav-link">How It Works</a>
+      <a href="index.html#trails" class="nav-link">Guide Trails</a>
+      <a href="guide-onboarding.html" class="nav-link">Become a Guide</a>
+    </div>
+    <div class="nav-actions">
+      <a href="guide-onboarding.html" class="btn btn-primary btn-sm">List Your Service</a>
+      <button class="nav-hamburger" id="nav-hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="nav-drawer-overlay" id="nav-overlay"></div>
+<div class="nav-drawer" id="nav-drawer">
+  <button class="nav-drawer-close" id="drawer-close">✕</button>
+  <div class="nav-logo"><div class="nav-logo-mark">🧭</div><span class="nav-logo-text">Yat<span>rika</span></span></div>
+  <nav class="nav-drawer-links">
+    <a href="discover.html" class="nav-drawer-link">🔍 Find a Guide</a>
+    <a href="index.html#how-it-works" class="nav-drawer-link">💡 How It Works</a>
+    <a href="guide-onboarding.html" class="nav-drawer-link">✨ Become a Guide</a>
+  </nav>
+  <a href="guide-onboarding.html" class="btn btn-primary" style="width:100%">List Your Service →</a>
+</div>
+
+<!-- DISCOVER HEADER -->
+<div class="discover-header">
+  <div class="container">
+    <h1 class="hero-headline">Find your perfect guide</h1>
+    <p class="hero-sub">Browse verified local guides across India. Read real reviews. Book directly.</p>
+    <div class="discover-search">
+      <div class="search-bar">
+        <div class="search-field">
+          <span class="search-field-icon">📍</span>
+          <input type="text" id="search-dest" placeholder="City or destination…" value="Jaipur" />
+        </div>
+        <div class="search-field">
+          <span class="search-field-icon">🗣️</span>
+          <input type="text" id="search-lang" placeholder="Language…" />
+        </div>
+        <button class="search-btn" id="search-submit">Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+<div class="container">
+  <div class="discover-layout">
+
+    <!-- ── SIDEBAR FILTERS ── -->
+    <aside class="filter-sidebar" aria-label="Filter guides">
+      <div class="filter-title">
+        Filters
+        <button class="filter-reset" id="reset-filters">Reset all</button>
+      </div>
+
+      <!-- Specialty -->
+      <div class="filter-section">
+        <div class="filter-section-title">Specialty</div>
+        <div class="filter-chips chip-group" data-multi="true" id="specialty-chips">
+          <span class="chip active" data-value="heritage">🏛️ Heritage</span>
+          <span class="chip" data-value="food">🍛 Food</span>
+          <span class="chip" data-value="nature">🌿 Nature</span>
+          <span class="chip" data-value="adventure">🏔️ Adventure</span>
+          <span class="chip" data-value="spiritual">🕉️ Spiritual</span>
+          <span class="chip" data-value="photography">📸 Photography</span>
+          <span class="chip" data-value="offbeat">🗺️ Offbeat</span>
+        </div>
+      </div>
+
+      <!-- Language -->
+      <div class="filter-section">
+        <div class="filter-section-title">Language</div>
+        <div class="filter-chip-group">
+          <label class="filter-checkbox"><input type="checkbox" checked /> Hindi</label>
+          <label class="filter-checkbox"><input type="checkbox" checked /> English</label>
+          <label class="filter-checkbox"><input type="checkbox" /> Marwari</label>
+          <label class="filter-checkbox"><input type="checkbox" /> Bengali</label>
+          <label class="filter-checkbox"><input type="checkbox" /> Malayalam</label>
+          <label class="filter-checkbox"><input type="checkbox" /> Tamil</label>
+          <label class="filter-checkbox"><input type="checkbox" /> Telugu</label>
+        </div>
+      </div>
+
+      <!-- Price Range -->
+      <div class="filter-section">
+        <div class="filter-section-title">Price (per half day)</div>
+        <div class="range-wrap">
+          <div class="range-labels">
+            <span class="range-label">₹500</span>
+            <span class="range-label" id="price-val">Up to ₹3,000</span>
+            <span class="range-label">₹5,000</span>
+          </div>
+          <input type="range" min="500" max="5000" value="3000" step="100" id="price-range" />
+        </div>
+      </div>
+
+      <!-- Rating -->
+      <div class="filter-section">
+        <div class="filter-section-title">Minimum Rating</div>
+        <div class="rating-filter" id="rating-filter">
+          <div class="rating-option active" data-rating="4.5">⭐⭐⭐⭐⭐ 4.5 &amp; above</div>
+          <div class="rating-option" data-rating="4.0">⭐⭐⭐⭐ 4.0 &amp; above</div>
+          <div class="rating-option" data-rating="3.5">⭐⭐⭐ Any rating</div>
+        </div>
+      </div>
+
+      <!-- Availability -->
+      <div class="filter-section">
+        <div class="filter-section-title">Availability</div>
+        <div class="filter-chip-group">
+          <label class="filter-checkbox"><input type="checkbox" /> Available today</label>
+          <label class="filter-checkbox"><input type="checkbox" /> This weekend</label>
+          <label class="filter-checkbox"><input type="checkbox" /> This month</label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary apply-filters" id="apply-filters">Apply Filters</button>
+    </aside>
+
+    <!-- ── RESULTS ── -->
+    <div class="results-area">
+      <!-- Mobile filter button -->
+      <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5)">
+        <button class="mobile-filter-btn" id="mobile-filter-btn">⚙️ Filters <span id="filter-count" style="background:var(--saffron);color:#fff;border-radius:99px;padding:1px 7px;font-size:11px">2</span></button>
+      </div>
+
+      <div class="results-header">
+        <div class="results-count"><span id="guide-count">24</span> guides in Jaipur</div>
+        <div class="sort-wrap">
+          <span class="sort-label">Sort by:</span>
+          <select class="sort-select" id="sort-select" aria-label="Sort guides">
+            <option value="top">Top Rated</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="reviews">Most Reviews</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active filters -->
+      <div class="active-filters" id="active-filters">
+        <span class="active-filter-tag">Heritage <button aria-label="Remove heritage filter">✕</button></span>
+        <span class="active-filter-tag">4.5+ Rating <button aria-label="Remove rating filter">✕</button></span>
+      </div>
+
+      <!-- Guide Cards Grid -->
+      <div class="guides-results-grid stagger" id="guides-grid">
+
+        <!-- Card 1 -->
+        <a href="guide-profile.html" class="guide-card-wide">
+          <img src="assets/images/guide_priya_jaipur_1777365101904.png" alt="Priya Sharma" class="guide-card-wide-img" />
+          <div class="guide-card-wide-body">
+            <div class="guide-card-wide-header">
+              <div>
+                <div class="guide-card-wide-name">Priya Sharma</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400);margin-top:3px">📍 Jaipur · 8 years exp.</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:var(--text-lg);font-weight:800;color:var(--saffron)">₹1,200</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400)">/half day</div>
+              </div>
+            </div>
+            <div class="guide-card-rating" style="margin-top:4px">
+              <div class="stars">★★★★★</div>
+              <span class="rating-score">4.9</span>
+              <span class="rating-count">(127 reviews)</span>
+            </div>
+            <div class="guide-card-wide-specialties">
+              <span class="badge badge-saffron">🏛️ Heritage</span>
+              <span class="badge badge-turmeric">🍛 Food</span>
+              <span class="badge badge-sand">📸 Photography</span>
+            </div>
+            <p class="guide-card-wide-bio">"I grew up in the walled city. I'll show you the Jaipur that isn't in any guidebook — the dyers, the perfumers, the rooftop dhabas."</p>
+            <div class="guide-card-wide-footer">
+              <div style="display:flex;gap:var(--space-2)">
+                <span class="badge badge-verified">✓ Aadhaar</span>
+                <span class="badge badge-sand">Hindi · English</span>
+              </div>
+              <span class="btn btn-primary btn-sm">View Profile</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 2 -->
+        <a href="guide-profile.html" class="guide-card-wide">
+          <img src="assets/images/guide_arjun_varanasi_1777365076991.png" alt="Arjun Das" class="guide-card-wide-img" />
+          <div class="guide-card-wide-body">
+            <div class="guide-card-wide-header">
+              <div>
+                <div class="guide-card-wide-name">Arjun Das</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400);margin-top:3px">📍 Varanasi · 12 years exp.</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:var(--text-lg);font-weight:800;color:var(--saffron)">₹900</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400)">/half day</div>
+              </div>
+            </div>
+            <div class="guide-card-rating" style="margin-top:4px">
+              <div class="stars">★★★★★</div>
+              <span class="rating-score">4.8</span>
+              <span class="rating-count">(94 reviews)</span>
+            </div>
+            <div class="guide-card-wide-specialties">
+              <span class="badge badge-saffron">🕉️ Spiritual</span>
+              <span class="badge badge-turmeric">🏛️ Heritage</span>
+              <span class="badge badge-sand">🎭 Culture</span>
+            </div>
+            <p class="guide-card-wide-bio">"The Ganga has a different face at every ghat, every hour. I've spent 12 years learning her rhythm. Let me introduce you."</p>
+            <div class="guide-card-wide-footer">
+              <div style="display:flex;gap:var(--space-2)">
+                <span class="badge badge-verified">✓ Aadhaar</span>
+                <span class="badge badge-sand">Hindi · English</span>
+              </div>
+              <span class="btn btn-primary btn-sm">View Profile</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 3 -->
+        <a href="guide-profile.html" class="guide-card-wide">
+          <img src="assets/images/guide_ravi_kerala_1777365204856.png" alt="Ravi Nair" class="guide-card-wide-img" />
+          <div class="guide-card-wide-body">
+            <div class="guide-card-wide-header">
+              <div>
+                <div class="guide-card-wide-name">Ravi Nair</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400);margin-top:3px">📍 Alleppey · 6 years exp.</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:var(--text-lg);font-weight:800;color:var(--saffron)">₹1,500</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400)">/half day</div>
+              </div>
+            </div>
+            <div class="guide-card-rating" style="margin-top:4px">
+              <div class="stars">★★★★★</div>
+              <span class="rating-score">4.9</span>
+              <span class="rating-count">(83 reviews)</span>
+            </div>
+            <div class="guide-card-wide-specialties">
+              <span class="badge badge-saffron">🌿 Nature</span>
+              <span class="badge badge-turmeric">🍛 Food</span>
+              <span class="badge badge-sand">⛵ Backwaters</span>
+            </div>
+            <p class="guide-card-wide-bio">"Kerala's backwaters tell a story only a local fisherman's son can tell. My trails take you to villages where tourists have never docked."</p>
+            <div class="guide-card-wide-footer">
+              <div style="display:flex;gap:var(--space-2)">
+                <span class="badge badge-verified">✓ Aadhaar</span>
+                <span class="badge badge-sand">Malayalam · English</span>
+              </div>
+              <span class="btn btn-primary btn-sm">View Profile</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 4 — filler with gradient placeholder -->
+        <a href="guide-profile.html" class="guide-card-wide">
+          <div style="background:linear-gradient(135deg,var(--sand-dark),var(--sand-darker));display:flex;align-items:center;justify-content:center;font-size:56px;min-height:200px;">🧑‍🦱</div>
+          <div class="guide-card-wide-body">
+            <div class="guide-card-wide-header">
+              <div>
+                <div class="guide-card-wide-name">Meera Sharma</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400);margin-top:3px">📍 Jaipur · 5 years exp.</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:var(--text-lg);font-weight:800;color:var(--saffron)">₹800</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400)">/half day</div>
+              </div>
+            </div>
+            <div class="guide-card-rating" style="margin-top:4px">
+              <div class="stars">★★★★☆</div>
+              <span class="rating-score">4.7</span>
+              <span class="rating-count">(61 reviews)</span>
+            </div>
+            <div class="guide-card-wide-specialties">
+              <span class="badge badge-saffron">🏛️ Heritage</span>
+              <span class="badge badge-sand">👗 Textile</span>
+            </div>
+            <p class="guide-card-wide-bio">"Third-generation textile family. I'll take you to workshops where tie-dye and block printing are still done by hand, the old way."</p>
+            <div class="guide-card-wide-footer">
+              <div style="display:flex;gap:var(--space-2)">
+                <span class="badge badge-verified">✓ Aadhaar</span>
+                <span class="badge badge-sand">Hindi · English · German</span>
+              </div>
+              <span class="btn btn-primary btn-sm">View Profile</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 5 -->
+        <a href="guide-profile.html" class="guide-card-wide">
+          <div style="background:linear-gradient(135deg,#2D5016,#4A7A28);display:flex;align-items:center;justify-content:center;font-size:56px;min-height:200px;">🧔</div>
+          <div class="guide-card-wide-body">
+            <div class="guide-card-wide-header">
+              <div>
+                <div class="guide-card-wide-name">Vikram Singh</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400);margin-top:3px">📍 Jaipur · 9 years exp.</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:var(--text-lg);font-weight:800;color:var(--saffron)">₹2,200</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400)">/half day</div>
+              </div>
+            </div>
+            <div class="guide-card-rating" style="margin-top:4px">
+              <div class="stars">★★★★★</div>
+              <span class="rating-score">4.8</span>
+              <span class="rating-count">(48 reviews)</span>
+            </div>
+            <div class="guide-card-wide-specialties">
+              <span class="badge badge-saffron">🏰 Forts</span>
+              <span class="badge badge-turmeric">🏺 History</span>
+            </div>
+            <p class="guide-card-wide-bio">"Former ASI archaeologist. I know every stone in Amer Fort — literally. My tours include restricted sections rarely seen by visitors."</p>
+            <div class="guide-card-wide-footer">
+              <div style="display:flex;gap:var(--space-2)">
+                <span class="badge badge-verified">✓ Aadhaar</span>
+                <span class="badge badge-sand">Hindi · English · French</span>
+              </div>
+              <span class="btn btn-primary btn-sm">View Profile</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 6 -->
+        <a href="guide-profile.html" class="guide-card-wide">
+          <div style="background:linear-gradient(135deg,#2B3A8F,#4A5DB0);display:flex;align-items:center;justify-content:center;font-size:56px;min-height:200px;">👩‍🦰</div>
+          <div class="guide-card-wide-body">
+            <div class="guide-card-wide-header">
+              <div>
+                <div class="guide-card-wide-name">Ananya Kapoor</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400);margin-top:3px">📍 Jaipur · 4 years exp.</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:var(--text-lg);font-weight:800;color:var(--saffron)">₹750</div>
+                <div style="font-size:var(--text-xs);color:var(--gray-400)">/half day</div>
+              </div>
+            </div>
+            <div class="guide-card-rating" style="margin-top:4px">
+              <div class="stars">★★★★☆</div>
+              <span class="rating-score">4.6</span>
+              <span class="rating-count">(32 reviews)</span>
+            </div>
+            <div class="guide-card-wide-specialties">
+              <span class="badge badge-saffron">🍛 Food</span>
+              <span class="badge badge-sand">🎨 Art</span>
+            </div>
+            <p class="guide-card-wide-bio">"I run a food blog and know every hidden chaat stall in the city. Join my walk for the real taste of Jaipur — no tourist traps."</p>
+            <div class="guide-card-wide-footer">
+              <div style="display:flex;gap:var(--space-2)">
+                <span class="badge badge-verified">✓ Aadhaar</span>
+                <span class="badge badge-sand">Hindi · English</span>
+              </div>
+              <span class="btn btn-primary btn-sm">View Profile</span>
+            </div>
+          </div>
+        </a>
+
+      </div><!-- /guides-grid -->
+
+      <div class="load-more-wrap">
+        <button class="btn btn-secondary btn-lg" id="load-more">Load more guides</button>
+        <p style="margin-top:var(--space-3);font-size:var(--text-sm);color:var(--gray-400)">Showing 6 of 24 guides in Jaipur</p>
+      </div>
+    </div><!-- /results-area -->
+  </div><!-- /discover-layout -->
+</div>
+</main>
+
+<!-- Mobile Filter Sidebar -->
+<div class="filter-overlay-mobile" id="filter-overlay-mobile"></div>
+<div class="filter-sidebar-mobile" id="filter-sidebar-mobile">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-5)">
+    <div style="font-weight:700;font-size:var(--text-base);color:var(--clay)">Filters</div>
+    <button class="modal-close" id="filter-mobile-close">✕</button>
+  </div>
+  <!-- Specialty -->
+  <div class="filter-section">
+    <div class="filter-section-title">Specialty</div>
+    <div class="filter-chips chip-group" data-multi="true">
+      <span class="chip active">🏛️ Heritage</span>
+      <span class="chip">🍛 Food</span>
+      <span class="chip">🌿 Nature</span>
+      <span class="chip">🏔️ Adventure</span>
+      <span class="chip">🕉️ Spiritual</span>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section-title">Price (per half day)</div>
+    <div class="range-wrap">
+      <div class="range-labels"><span class="range-label">₹500</span><span class="range-label">Up to ₹3,000</span><span class="range-label">₹5,000</span></div>
+      <input type="range" min="500" max="5000" value="3000" step="100" />
+    </div>
+  </div>
+  <button class="btn btn-primary" style="width:100%;margin-top:var(--space-4)" id="mobile-apply-filters">Apply Filters</button>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><div class="nav-logo" style="margin-bottom:var(--space-4)"><div class="nav-logo-mark">🧭</div><span class="nav-logo-text" style="color:var(--white)">Yat<span>rika</span></span></div><p class="footer-brand-desc">India's first guide-first travel marketplace.</p></div>
+      <div><div class="footer-col-title">Explore</div><div class="footer-links"><a href="discover.html" class="footer-link">Find a Guide</a><a href="index.html#trails" class="footer-link">Guide Trails</a></div></div>
+      <div><div class="footer-col-title">For Guides</div><div class="footer-links"><a href="guide-onboarding.html" class="footer-link">Become a Guide</a><a href="guide-dashboard.html" class="footer-link">Dashboard</a></div></div>
+      <div><div class="footer-col-title">Company</div><div class="footer-links"><a href="#" class="footer-link">About</a><a href="#" class="footer-link">Blog</a></div></div>
+    </div>
+    <div class="footer-bottom"><p class="footer-copyright">© 2026 Yatrika. Made with ❤️ in India.</p></div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/discover.js"></script>
+</body>
+</html>
